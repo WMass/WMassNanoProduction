@@ -132,7 +132,8 @@ or LFN), era (+ NANO modifier), global tag, campaign-specific customise and outp
   `tag` the output name (`NanoV15<tag>Data<label>`, `NanoV15<tag>MC<label>`), `primary` the CRAB output primary
   dataset, and `cpu` the sample type of `campaign.sh cpu_per_event_of` (`alcareco`, `alcarecocalib`, `alcarecogun`).
   `prepareCrab.py` expands the glob at submit time into `crab_submit/inputfiles_<outname>.txt` with the URLs of the
-  MIT xrootd door (`root://submit50.mit.edu//data/...`: MIT is not in AAA, so the LFNs would not resolve), and
+  MIT xrootd door (`root://submit50.mit.edu//data/...`: MIT is not in AAA, so the LFNs would not resolve;
+  `--doors submit50,submit51,...` spreads the files of a task over several doors in a fixed order), and
   writes a submit file from `Templates/submitCrabNanoV15FilesTemplate`: `userInputFiles`, FileBased jobs sized by
   `--cpuHoursPerJob` (or `--filesPerJob`), the US T2 sites of `--siteWhitelist`, no publication. Without a lumi
   list there is no lumi mask: apply the golden JSON to data in the analysis.

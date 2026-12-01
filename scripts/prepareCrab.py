@@ -168,7 +168,13 @@ def writeHistory(path, history_file, inputFile):
 # files: inputs: unpublished files on the MIT ceph (e.g. the WMass ALCARECO of WMass/cmssw#54 and the gun
 # ALCARECO), read by the grid jobs through the MIT xrootd door (MIT is not in AAA, so LFNs do not resolve)
 _CEPH_STORE = "/ceph/submit/data/group/cms/store/"
-_MIT_DOOR = "root://submit50.mit.edu//data/group/cms/store/"
+_MIT_DOOR = "root://%s.mit.edu//data/group/cms/store/"
+
+def doorUrls(files):
+    """The xrootd URLs of the files, spread over the doors of --doors in a fixed order (file i of the
+    sorted list through door i mod n), so that a task does not load a single door."""
+    doors = [d.strip() for d in args.doors.split(",") if d.strip()]
+    return [_MIT_DOOR % doors[i % len(doors)] + f[len(_CEPH_STORE):] for i, f in enumerate(files)]
 _FILE_INPUT_KEYS = {"campaign", "sample", "customise", "tag", "primary", "cpu", "eventsPerFile"}
 
 def parseFileInput(line):
@@ -208,7 +214,7 @@ def makeFileInputSubmit(path, line, nThreads, doConfig, version, storage, site):
     campaign = meta["campaign"]
     label = "Data" if isData else "MC"
     name = args.era + meta["tag"] + label + campaignTable("label_of", campaign) + rntupleLabel()
-    urls = [_MIT_DOOR + f[len(_CEPH_STORE):] for f in files]
+    urls = doorUrls(files)
 
     config_name = name
     if doConfig and config_name not in configsMade:
@@ -415,6 +421,9 @@ parser.add_argument('--filesPerJob', type=int, default=0,
     help='fixed input files per job for MC (FileBased) instead of events')
 parser.add_argument('--era', type=str, default='NanoV15', help='production label: selects scripts/make<era><Sample>.sh and Templates/submitCrab<era>Template')
 parser.add_argument('--storage', default='/store/group/cmst3/group/wmass/w-mass-13TeV/NanoAOD', type=str, help='Storage path of output Ntuples(default CERN storage)')
+parser.add_argument('--doors', default='submit50', type=str,
+    help='MIT xrootd doors that files: inputs are read through, comma-separated (e.g. submit50,submit51,...,submit59); '
+         'the files of a task are spread over them in a fixed order (default: submit50)')
 parser.add_argument('--site', default='T2_CH_CERN', type=str, help='Site of the output storage(default:T2_CH_CERN)')
 parser.add_argument('--campaign', default='', type=str, help='campaign of every input (scripts/campaign.sh), instead of deriving it from the dataset name; needed for 2025LowPU, which shares its datasets with 2025')
 parser.add_argument('--runRange', default='', type=str, help='CRAB run range for data (default: the campaign\'s, scripts/campaign.sh run_range_of)')
