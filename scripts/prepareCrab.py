@@ -157,9 +157,10 @@ def writeHistory(path, history_file, inputFile):
         f.write("-"*80+"\n")
 
 # files: inputs: unpublished files on the MIT ceph (e.g. the WMass ALCARECO of WMass/cmssw#54 and the gun
-# ALCARECO), read by the grid jobs through the MIT xrootd door (MIT is not in AAA, so LFNs do not resolve)
+# ALCARECO), read by the grid jobs through the MIT xrootd doors (MIT is not in AAA, so LFNs do not resolve):
+# submit-xrootd.mit.edu is the round-robin alias of the doors (submit-users-guide, "via xrootd")
 _CEPH_STORE = "/ceph/submit/data/group/cms/store/"
-_MIT_DOOR = "root://submit50.mit.edu//data/group/cms/store/"
+_MIT_DOOR = "root://submit-xrootd.mit.edu:1094//store/"
 _FILE_INPUT_KEYS = {"campaign", "sample", "customise", "tag", "primary", "cpu", "eventsPerFile"}
 
 def parseFileInput(line):
