@@ -4,7 +4,7 @@
 #
 # 1. The CVH refit of DATA uses the OPERA/TOSCA field map 170812
 #    (Analysis/HitAnalyzer/python/cvhOperaField.py). Its merged interpolation
-#    tables are not in the CMSSW_15_0 data package, so they are shipped in
+#    tables are not in the CMSSW_16_0_11 data package, so they are shipped in
 #    $CMSSW_BASE/external/$SCRAM_ARCH/data (on CMSSW_SEARCH_PATH in the job;
 #    the crab template sets config.JobType.sendExternalFolder = True).
 #    They are taken from a local directory if one is given, else downloaded
@@ -22,6 +22,8 @@
 #
 # usage: scripts/prepareSandbox.sh [directory holding grid_170812_3_8t/merged.{bin,index}]
 set -euo pipefail
+source "$(dirname "$0")/campaign.sh"
+require_cmssw_release
 : "${CMSSW_BASE:?run cmsenv first}"
 SRC=${1:-}
 DEST=$CMSSW_BASE/external/$SCRAM_ARCH/data/MagneticField/Interpolation/data/grid_170812_3_8t

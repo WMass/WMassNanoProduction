@@ -1,7 +1,7 @@
 #!/bin/bash
-# CMSSW_15_0_19_patch2 (el9) area with the WMass NanoAOD branch and this package.
-# Usage: bash <(curl -s https://raw.githubusercontent.com/WMass/WMassNanoProduction/main/setup/clone_15_0.sh)
-# cmssw: WMass/cmssw branch WmassNanoProd_15_0_19_patch2 (the stable nano v15 branch, PR #48);
+# CMSSW_16_0_11 (el9, gcc13) area with the WMass NanoAOD branch and this package.
+# Usage: bash <(curl -s https://raw.githubusercontent.com/WMass/WMassNanoProduction/main/setup/clone_16_0.sh)
+# cmssw: WMass/cmssw branch WmassNanoProd_16_0_11, including RNTuple output from cms-sw/cmssw#51798 and #51832.
 # this package: WMass/WMassNanoProduction main. Both can be overridden (e.g. to test a PR
 # branch): CMSSW_TOPIC=user:branch PROD_REPO=<git url> PROD_BRANCH=<branch>.
 #
@@ -14,8 +14,8 @@
 # CRAB sandbox far beyond its 120 MB limit.
 set -e
 source /cvmfs/cms.cern.ch/cmsset_default.sh
-export SCRAM_ARCH=el9_amd64_gcc12
-cmssw=15_0_19_patch2
+export SCRAM_ARCH=el9_amd64_gcc13
+cmssw=16_0_11
 CMSSW_TOPIC=${CMSSW_TOPIC:-WMass:WmassNanoProd_$cmssw}
 PROD_REPO=${PROD_REPO:-git@github.com:WMass/WMassNanoProduction.git}
 PROD_BRANCH=${PROD_BRANCH:-main}

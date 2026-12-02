@@ -1,5 +1,5 @@
 #!/bin/bash
-# CMSSW_15_0 custom NanoAOD (MC, every campaign of scripts/campaign.sh: Run 2,
+# CMSSW_16_0_11 custom NanoAOD (MC, every campaign of scripts/campaign.sh: Run 2,
 # the 2017 low-PU runs at 13 and 5.02 TeV, Run 3 incl. the 2024 pp reference and
 # the 2025 low-PU run).
 # Stock NANO on the campaign's MiniAOD + the WMass content (nanoAOD_wmassContent)
@@ -9,13 +9,14 @@
 # (low PU: HI-menu trigger objects; 2017H also the low-PU DeepMET models).
 # + the sample's own fix, if any (scripts/campaign.sh sample_customise: the beamspot of
 # the RunIILowPUSummer20UL17 samples generated with the 2018 vertex smearing).
-# usage: makeNanoV15MC <das_path or file:/root:...> <name> [nthreads] [campaign]
+# usage: makeNanoV15MC <das_path or file:/root:...> <name> [nthreads] [campaign] [--rntuple|--ttree]
 #   campaign: see scripts/campaign.sh (default: from the dataset name)
+source "$(dirname "$0")/campaign.sh"
+parse_output_format "$@" || exit 1; set -- "${NANO_ARGS[@]}"
 if [[ $# -lt 2 ]]; then
-    echo "usage: $0 <das_path or file:path> <name> [nthreads] [campaign]"
+    echo "usage: $0 <das_path or file:path> <name> [nthreads] [campaign] [--rntuple|--ttree]"
     exit 1
 fi
-source "$(dirname "$0")/campaign.sh"
 
 input=$1
 if [[ "$input" != file:* && "$input" != root://* ]]; then
@@ -40,6 +41,7 @@ fix=$(sample_customise "$1")
 
 echo "makeNanoV15MC: campaign $campaign, era $era, GT $gt${fix:+, sample fix $fix}"
 cmsDriver.py NANO --conditions $gt \
+    "${NANO_OUTPUT_ARGS[@]}" \
     --datatier NANOAODSIM --eventcontent NANOAODSIM \
     --era $era \
     --customise $customise \

@@ -56,6 +56,11 @@ def nameFromInput(das_path, tagAndProbe=False):
         return label + tnp + campaignTable("label_of", campaign)
     return label + campaignTable("label_of", campaign) + tnp
 
+def rntupleLabel():
+    """Marks the RNTuple output in the output dataset tag, NanoV15MCPostVFPRNTuple_<version>; the TTree
+    output keeps the names of the earlier productions."""
+    return "RNTuple" if args.outputFormat == "rntuple" else ""
+
 def gitHash(path):
     return subprocess.check_output(['git', 'log', '-1', '--format="%H"'], cwd=path).decode('UTF-8')
 
@@ -80,6 +85,7 @@ def makeConfig(path, era, das, config_name, nThreads, isData, tagAndProbe, calib
     script = "./scripts/make%s%s%s%s.sh" % (era, "AlcaReco" if isAlcaReco(das) else "", "Data" if isData else "MC",
                                             "TagAndProbe" if tagAndProbe else "")
     cmd = [script, *das.split(" "), config_name, str(nThreads), campaignFromInput(das)] + (["calib"] if calib else [])
+    cmd.append("--" + args.outputFormat)
     print(cmd)
     subprocess.call(cmd, cwd=path)
 
@@ -192,13 +198,14 @@ def makeFileInputSubmit(path, line, nThreads, doConfig, version, storage, site):
     isData = meta["sample"] == "data"
     campaign = meta["campaign"]
     label = "Data" if isData else "MC"
-    name = args.era + meta["tag"] + label + campaignTable("label_of", campaign)
+    name = args.era + meta["tag"] + label + campaignTable("label_of", campaign) + rntupleLabel()
     urls = [_MIT_DOOR + f[len(_CEPH_STORE):] for f in files]
 
     config_name = name
     if doConfig and config_name not in configsMade:
         script = "./scripts/make%sAlcaReco%s.sh" % (args.era, label)
         cmd = [script, urls[0], config_name, str(nThreads), campaign, "", meta["customise"]]
+        cmd.append("--" + args.outputFormat)
         print(cmd)
         subprocess.call(cmd, cwd=path)
         configsMade.append(config_name)
@@ -207,6 +214,8 @@ def makeFileInputSubmit(path, line, nThreads, doConfig, version, storage, site):
         raise RuntimeError("Config file %s does not exist. Rerun with --makeConfig" % config_name)
 
     outname = "_".join([meta["primary"], meta["tag"], label + campaignTable("label_of", campaign)])
+    if args.outputFormat == "rntuple":
+        outname += "_RNTuple"
     fileList = "inputfiles_%s.txt" % outname
     with open("/".join([path, "crab_submit", fileList]), "w") as f:
         f.write("\n".join(urls) + "\n")
@@ -276,6 +285,8 @@ def makeSubmitFiles(inputFile, nThreads, submit, doConfig, dryRun, match_expr, v
         sampleTag = "" if isData else campaignTable("sample_tag", das_split[0])
         if sampleTag:
             config_name += "_" + sampleTag
+        if args.outputFormat == "rntuple":
+            config_name += "_RNTuple"
 
         if doConfig and config_name not in configsMade:
             makeConfig(path, era, das, config_name, nThreads, isData, args.tagAndProbe, args.calib)
@@ -314,6 +325,10 @@ def makeSubmitFiles(inputFile, nThreads, submit, doConfig, dryRun, match_expr, v
         run_match = re.search("(Run20\d\d[A-Z])", das)
         if isData and run_match:
             name = name.replace("Data", f"{run_match.group(1)}Data")
+        # the RNTuple output: its own request, output directory and published dataset
+        name += rntupleLabel()
+        if args.outputFormat == "rntuple":
+            outname += "_RNTuple"
 
         requestName = hashedName("_".join([outname, version]))
         outfile = "/".join([path, "crab_submit", "submit"+outname+".py"])
@@ -368,12 +383,18 @@ parser.add_argument('--calib', action='store_true',
     help='the calibration version of the J/psi AlCaReco nano (TkAlJpsiMuMu inputs only): also the two-track '
          'J/psi refit with the payload from which the module-level corrections are derived; the config, output '
          'tag and request name get Calib')
+_format = parser.add_mutually_exclusive_group()
+_format.add_argument('--rntuple', dest='outputFormat', action='store_const', const='rntuple',
+    help='write the NanoAOD as RNTuple (default): the config gets _RNTuple, the '
+         'request and output names _RNTuple and the dataset tag RNTuple')
+_format.add_argument('--ttree', dest='outputFormat', action='store_const', const='ttree',
+    help='write the NanoAOD as TTree, with the names of the earlier productions')
 parser.add_argument('-i', '--inputFiles', required=True, type=str, nargs='*', help='inputFiles to process')
 parser.add_argument('-m', '--filterExpr', default='', type=str, help='Expression to filter out files from the input list')
 parser.add_argument('-s', '--submit', type=int, nargs=2, help='Number of splits to make, which split to submit' \
         ' ex: 1 1 for all, 2 1 for every second file', default=(0,0))
 parser.add_argument('-j', '--nThreads', type=int, default=4,
-    help="number of threads (make sure its consistent if you're not regenerating configs); the CVH refit is multithreaded in CMSSW_15_0")
+    help="number of threads (make sure its consistent if you're not regenerating configs); the CVH refit is multithreaded")
 parser.add_argument('--cpuHoursPerJob', type=float, default=8,
     help="CPU hours per job (all threads together): the events per job are this over the campaign's grid "
          "CPU time per event (scripts/campaign.sh cpu_per_event_of). Default 8 h, ~2.2 h wall with 4 threads")
@@ -392,7 +413,10 @@ parser.add_argument('--lumiMask', default='', type=str, help='CRAB lumi mask (JS
 parser.add_argument('--siteWhitelist', default='T2_US_MIT,T2_US_Nebraska,T2_US_Wisconsin,T2_US_Purdue,T2_US_UCSD',
     type=str, help='execution sites of files: inputs (comma-separated), which the jobs read through the MIT xrootd door')
 
+parser.set_defaults(outputFormat='rntuple')
 args = parser.parse_args()
+if subprocess.call(["bash", _CAMPAIGN_SH, "require_cmssw_release"]):
+    sys.exit(1)
 if args.submit[1] > args.submit[0] or (args.submit[1] == 0 and args.submit[1] != args.submit[0]):
     raise ValueError("Second argument of --submit must be non-zero and less than first argument. " \
                         " Instead found %i %i" % args.submit)

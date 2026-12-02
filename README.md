@@ -1,9 +1,7 @@
-# WMass NanoAOD production (CMSSW_15_0_19_patch2)
+# WMass NanoAOD production (CMSSW_16_0_11)
 
-Scripts to run and keep track of the private W-mass NanoAOD production with CMSSW_15_0_19_patch2
-and the WMass/cmssw branch `WmassNanoProd_15_0_19_patch2` (the stable nano v15 code, PR #48 from
-`davidwalter2:WmassNanoProd_15_0_19_patch2_nanoV15`; `WmassNanoProd_15_0_19_patch2_dev`, PR #46,
-is the development branch).
+The private W-mass NanoAOD production requires CMSSW_16_0_11 with the WMass/cmssw branch
+`WmassNanoProd_16_0_11`. The default output format is RNTuple. Use `--ttree` for TTree.
 `scripts/prepareCrab.py` generates the cmsDriver configs from the scripts
 `scripts/makeNanoV15[AlcaReco]{MC,Data}[TagAndProbe].sh` and the crab submit files from
 `Templates/submitCrabNanoV15Template`, splits a production between people and records every
@@ -41,7 +39,7 @@ or LFN), era (+ NANO modifier), global tag, campaign-specific customise and outp
 
 ## Workflows
 
-* **W-mass nano** (`makeNanoV15{MC,Data}.sh`, every campaign): stock 15_0 NANO on the campaign's
+* **W-mass nano** (`makeNanoV15{MC,Data}.sh`, every campaign): stock CMSSW_16_0_11 NANO on the campaign's
   MiniAOD + `nanoAOD_wmassContent` (+ `nanoGenWmassCustomize` for MC) + the campaign's customise
   + the CVH muon refit `nanoAOD_addCvhMuon[MC]`, which every campaign gets, with the CMSSW
   defaults of the WMass/cmssw branch and no further customisation. With those defaults the refit
@@ -153,8 +151,8 @@ per-dataset events/sizes, the choices and the alternatives. Lines starting with 
   (data MINIv6NANOv15, RunIII2024Summer24MiniAODv6 MC, 15_0_2) and the Run3Winter25 MiniAODv6
   re-MINIs of the 2025 MC (15_0_6 from 14_2 AODSIM); fine on disk are 2022/2023 (MiniAODv4, 13_0),
   2024 PromptReco/CDE/140X MC (14_0), 2024J (14_1), 2025 PromptReco data and the end-to-end 15_0
-  Run3Winter26MiniAODv6 MC. Of these, the split-99 MiniAOD (2024 and 2024J PromptReco) read EMPTY in
-  stock 15_X too; the cmssw nanoV15 branch reads them correctly (SiStripCluster read-rule fix).
+  Run3Winter26MiniAODv6 MC. CMSSW_16_0_11 includes the SiStripCluster read-rule fix needed to read the
+  split-99 MiniAOD (2024 and 2024J PromptReco).
   The CVH refit diverges on files with empty clusters, so the 2024 lists use the 14_0 MiniAOD
   instead (PromptReco B, F-I; 2024CDEReprocessing C-E; 140X Summer24 MC). 13 2024 MC samples exist
   only as MiniAODv6 (incl. MiNNLO DY->mumu) and are commented out in `mc_2024.txt`, as is the 2025
@@ -177,7 +175,7 @@ per-dataset events/sizes, the choices and the alternatives. Lines starting with 
   `--campaign 2025LowPU`. No MC with the 2025 low-PU conditions exists (`mc_2025LowPU.txt` is the
   closest available).
 * 2026 low PU (`*_2026LowPU*.txt`, ~2.1 fb-1, own MC campaign RunIII2026LowPUSummer26): data and
-  MC were produced with CMSSW_16_0 and cannot be read by this 15_0 setup; lists kept for reference.
+  MC were produced with CMSSW_16_0. These are reference lists. The configured campaigns end at 2025.
 * Tag-and-probe nano: Run 2 campaigns only, without the CVH refit.
 * AlCaReco lists (`inputs/alcareco_{data,mc}_postVFP.txt`; events, sizes and replicas in
   `inputs/INVENTORY_ALCARECO_261016.md`): the 2016 postVFP samples of AN-21-131.
@@ -195,7 +193,7 @@ A production version is a tag of the same name in both repositories (WMass/cmssw
 - **Y** changes when existing outputs stay valid (e.g. new datasets or new scripts).
 
 The CRAB label is `vXpY` (`prepareCrab.py -v v1p0`), so the output tags read `NanoV15MCPostVFP_v1p0`. Set up an area
-at a version with `CMSSW_TOPIC=WMass:<tag> PROD_BRANCH=<tag>` in front of the clone script. Each production has a
+at a version with `CMSSW_TOPIC=WMass:<tag> PROD_BRANCH=<tag>` in front of the clone script from that tag. Each production has a
 runbook and handoffs in `production/<tag>/`.
 
 | tag | date | content |
@@ -205,19 +203,22 @@ runbook and handoffs in `production/<tag>/`.
 | `NanoV15_v1.2` | 2026-11-06 | AlCaReco nano of the central 2016 postVFP J/psi and Upsilon AlCaRecos, and its calibration version (WMass/cmssw#51, #31); runbook on the branch `production-NanoV15_v1.2_AlCaReco` |
 | `NanoV15_v1.3` | 2026-11-06 | AlCaReco nano of the ALCARECO of WMass/cmssw#54 and of the gun ALCARECO, `files:` inputs (WMass/cmssw#55); [`production/NanoV15_v1.3_AlCaReco/`](production/NanoV15_v1.3_AlCaReco/README.md) |
 | `NanoV15_v1.4` | 2026-11-09 | `files:` inputs without CRAB overflow outside the whitelist (cmssw as v1.3); the gun AlCaReco nano production, issue #42 |
+| `NanoV15_v1.5` | 2026-11-26 | CMSSW_16_0_11 (WMass/cmssw `WmassNanoProd_16_0_11`, `setup/clone_16_0.sh`) and the RNTuple output (the default there; `--ttree` for TTree); validated against v1.4 on 2016 DY MC and Run2016H data: CVH muons of good fits agree to 1e-7 (MC) / 8e-6 rms (data), stock content changes of 16_0 (`TrackGenJetAK4`, `GenProton`) |
 
 # To clone with CMSSW setup
 
-el9 host (`SCRAM_ARCH=el9_amd64_gcc12`), no container:
-```sh
-bash <(curl -s https://raw.githubusercontent.com/WMass/WMassNanoProduction/main/setup/clone_15_0.sh)
+On an el9 host (`SCRAM_ARCH=el9_amd64_gcc13`), run
 
-cd CMSSW_15_0_19_patch2/src/Configuration/WMassNanoProduction
+```sh
+bash <(curl -s https://raw.githubusercontent.com/WMass/WMassNanoProduction/main/setup/clone_16_0.sh)
+
+cd CMSSW_16_0_11/src/Configuration/WMassNanoProduction
+cmsenv
 ```
 The clone script checks out and builds only the packages the cmssw branch modifies, not their
 dependents (see the comment in the script). `CMSSW_TOPIC=user:branch`, `PROD_REPO` and `PROD_BRANCH`
-override the two branches (e.g. to test a pull request). `setup/sparse-checkout_15_0` lists the
-modified packages (informational).
+override the checkout defaults (e.g. to test a pull request). `setup/sparse-checkout_16_0` lists
+the modified packages.
 
 # Running
 
@@ -236,6 +237,28 @@ Will make all the crab submit files for the data samples in that text file. ```-
 Add ```--submit X Y``` to split the submission into X pieces and submit every Y sample. For example, to divide production between 3 people, ./scripts/prepareCrab.py inputs/data.txt --submit 3 i for i = 1,2,3 for the 3 different people.
 
 After you submit, a file named ```history/<dataset>_<date>_<submitArgs>_<username>.txt``` is created. Commit this back to this repo for bookkeeping.
+
+## RNTuple output
+
+**NanoAOD uses RNTuple by default.** CMSSW_16_0_11 provides ROOT 6.36. The WMass branch includes
+the `NanoAODRNTupleOutputModule` from cms-sw/cmssw#51798 and #51832 (cmsDriver `--rntuple_out`)
+and support for the grouped LHE weight tables (`std::vector<nanoaod::FlatTable>`).
+Use `--ttree` or `--rntuple` with `prepareCrab.py` or any `scripts/makeNanoV15*.sh`
+script to select the output format explicitly.
+
+- The cmsDriver of the cmssw branch keeps its `.root` name (stock cmsDriver would call it `.rntpl`) and compresses it
+  with ZSTD level 9 (the TTree output keeps LZMA 9); ROOT (>= 6.34) and uproot (>= 5.7) read it. Same events, 2000 per sample, 2016/2024/2025LowPU
+  data and MC, size of `Events` relative to the v1.4 TTree (LZMA 9): RNTuple ZSTD 9 0.64-0.76 (LZMA 9 0.67-0.76),
+  TTree ZSTD 9 1.09-1.13; reading every column takes about half the CPU of RNTuple LZMA and a third of the TTree.
+- The config gets `_RNTuple`, the request and output names `_RNTuple`, and the dataset tag `RNTuple`
+  (`NanoV15MCPostVFPRNTuple_<version>`), so an RNTuple and a TTree production of the same samples do not collide;
+  the TTree output keeps the names of the earlier productions.
+- Content: identical to the TTree output of the same job for every column it writes (checked on 2016 DY MC and
+  Run2016H data, incl. the CVH columns). The `n<Collection>` counters are projected from the collection sizes (as in the TTree, but
+  unsigned: `std::uint32_t` instead of `Int_t`). Until the fix announced on #51832 is in, it does not write the HLT
+  paths kept by the `Scouting` rule (`DST_*`, `Dataset_*Scouting*`, ...).
+- Not yet run on the grid: submit one pilot task first and check the stage-out and the publication (the job
+  report names the module `NanoAODRNTupleOutputModule`).
 
 ## Job size
 
@@ -269,7 +292,7 @@ the 2017G production:
 
 How the table was obtained (all on submit82 with 4 threads; the timing runs are in
 `prevalid_nanoV15_261012/jobsize/` of the validation area):
-- Measured on submit82 with the current code: 2016H data 0.12, 2016 DY→μμ MC 0.135, 2017G data 0.055,
+- Measured on submit82 in CMSSW_15_0_19_patch2: 2016H data 0.12, 2016 DY→μμ MC 0.135, 2017G data 0.055,
   2017G DY→μμ MC 0.11 and 2024G data 0.143 s/event.
 - Scaled to the grid by 1.7. The 2017G production code was timed on the same inputs on submit82 and compared with
   its grid mean: 0.643 s/event for DY→μμ MC (factor 1.7) and 0.0705 s/event for data (factor 0.8). The larger
