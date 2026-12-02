@@ -1,11 +1,7 @@
-# WMass NanoAOD production (CMSSW_15_0_19_patch2, CMSSW_16_0_11)
+# WMass NanoAOD production (CMSSW_16_0_11)
 
-Scripts to run and keep track of the private W-mass NanoAOD production with CMSSW_15_0_19_patch2
-and the WMass/cmssw branch `WmassNanoProd_15_0_19_patch2` (the stable nano v15 code, PR #48 from
-`davidwalter2:WmassNanoProd_15_0_19_patch2_nanoV15`; `WmassNanoProd_15_0_19_patch2_dev`, PR #46,
-is the development branch). From `NanoV15_v1.5` the same code runs on CMSSW_16_0_11, branch
-`WmassNanoProd_16_0_11` (the history of `WmassNanoProd_15_0_19_patch2` replayed on 16_0_11, with the RNTuple
-output of cms-sw/cmssw#51798 + #51832); there the NanoAOD is written as RNTuple by default (`--ttree` for TTree, see "RNTuple output").
+The private W-mass NanoAOD production requires CMSSW_16_0_11 with the WMass/cmssw branch
+`WmassNanoProd_16_0_11`. The default output format is RNTuple. Use `--ttree` for TTree.
 `scripts/prepareCrab.py` generates the cmsDriver configs from the scripts
 `scripts/makeNanoV15[AlcaReco]{MC,Data}[TagAndProbe].sh` and the crab submit files from
 `Templates/submitCrabNanoV15Template`, splits a production between people and records every
@@ -43,7 +39,7 @@ or LFN), era (+ NANO modifier), global tag, campaign-specific customise and outp
 
 ## Workflows
 
-* **W-mass nano** (`makeNanoV15{MC,Data}.sh`, every campaign): stock 15_0 NANO on the campaign's
+* **W-mass nano** (`makeNanoV15{MC,Data}.sh`, every campaign): stock CMSSW_16_0_11 NANO on the campaign's
   MiniAOD + `nanoAOD_wmassContent` (+ `nanoGenWmassCustomize` for MC) + the campaign's customise
   + the CVH muon refit `nanoAOD_addCvhMuon[MC]`, which every campaign gets, with the CMSSW
   defaults of the WMass/cmssw branch and no further customisation. With those defaults the refit
@@ -155,8 +151,8 @@ per-dataset events/sizes, the choices and the alternatives. Lines starting with 
   (data MINIv6NANOv15, RunIII2024Summer24MiniAODv6 MC, 15_0_2) and the Run3Winter25 MiniAODv6
   re-MINIs of the 2025 MC (15_0_6 from 14_2 AODSIM); fine on disk are 2022/2023 (MiniAODv4, 13_0),
   2024 PromptReco/CDE/140X MC (14_0), 2024J (14_1), 2025 PromptReco data and the end-to-end 15_0
-  Run3Winter26MiniAODv6 MC. Of these, the split-99 MiniAOD (2024 and 2024J PromptReco) read EMPTY in
-  stock 15_X too; the cmssw nanoV15 branch reads them correctly (SiStripCluster read-rule fix).
+  Run3Winter26MiniAODv6 MC. CMSSW_16_0_11 includes the SiStripCluster read-rule fix needed to read the
+  split-99 MiniAOD (2024 and 2024J PromptReco).
   The CVH refit diverges on files with empty clusters, so the 2024 lists use the 14_0 MiniAOD
   instead (PromptReco B, F-I; 2024CDEReprocessing C-E; 140X Summer24 MC). 13 2024 MC samples exist
   only as MiniAODv6 (incl. MiNNLO DY->mumu) and are commented out in `mc_2024.txt`, as is the 2025
@@ -179,7 +175,7 @@ per-dataset events/sizes, the choices and the alternatives. Lines starting with 
   `--campaign 2025LowPU`. No MC with the 2025 low-PU conditions exists (`mc_2025LowPU.txt` is the
   closest available).
 * 2026 low PU (`*_2026LowPU*.txt`, ~2.1 fb-1, own MC campaign RunIII2026LowPUSummer26): data and
-  MC were produced with CMSSW_16_0 and cannot be read by this 15_0 setup; lists kept for reference.
+  MC were produced with CMSSW_16_0. These are reference lists. The configured campaigns end at 2025.
 * Tag-and-probe nano: Run 2 campaigns only, without the CVH refit.
 * AlCaReco lists (`inputs/alcareco_{data,mc}_postVFP.txt`; events, sizes and replicas in
   `inputs/INVENTORY_ALCARECO_261016.md`): the 2016 postVFP samples of AN-21-131.
@@ -197,7 +193,7 @@ A production version is a tag of the same name in both repositories (WMass/cmssw
 - **Y** changes when existing outputs stay valid (e.g. new datasets or new scripts).
 
 The CRAB label is `vXpY` (`prepareCrab.py -v v1p0`), so the output tags read `NanoV15MCPostVFP_v1p0`. Set up an area
-at a version with `CMSSW_TOPIC=WMass:<tag> PROD_BRANCH=<tag>` in front of the clone script. Each production has a
+at a version with `CMSSW_TOPIC=WMass:<tag> PROD_BRANCH=<tag>` in front of the clone script from that tag. Each production has a
 runbook and handoffs in `production/<tag>/`.
 
 | tag | date | content |
@@ -211,22 +207,18 @@ runbook and handoffs in `production/<tag>/`.
 
 # To clone with CMSSW setup
 
-el9 host (`SCRAM_ARCH=el9_amd64_gcc12`), no container:
-```sh
-bash <(curl -s https://raw.githubusercontent.com/WMass/WMassNanoProduction/main/setup/clone_15_0.sh)
+On an el9 host (`SCRAM_ARCH=el9_amd64_gcc13`), run
 
-cd CMSSW_15_0_19_patch2/src/Configuration/WMassNanoProduction
-```
-CMSSW_16_0_11 (from `NanoV15_v1.5`, needed for the RNTuple output; `SCRAM_ARCH=el9_amd64_gcc13`):
 ```sh
 bash <(curl -s https://raw.githubusercontent.com/WMass/WMassNanoProduction/main/setup/clone_16_0.sh)
 
 cd CMSSW_16_0_11/src/Configuration/WMassNanoProduction
+cmsenv
 ```
 The clone script checks out and builds only the packages the cmssw branch modifies, not their
 dependents (see the comment in the script). `CMSSW_TOPIC=user:branch`, `PROD_REPO` and `PROD_BRANCH`
-override the two branches (e.g. to test a pull request). `setup/sparse-checkout_15_0` and
-`setup/sparse-checkout_16_0` list the modified packages (informational).
+override the checkout defaults (e.g. to test a pull request). `setup/sparse-checkout_16_0` lists
+the modified packages.
 
 # Running
 
@@ -248,12 +240,12 @@ After you submit, a file named ```history/<dataset>_<date>_<submitArgs>_<usernam
 
 ## RNTuple output
 
-**In a CMSSW_16_0 area the NanoAOD is written as RNTuple by default**, with the `NanoAODRNTupleOutputModule`
-(cmsDriver `--rntuple_out`); in a CMSSW_15_0 area it stays TTree. `--ttree` / `--rntuple`, for
-`prepareCrab.py` or anywhere among the arguments of a `scripts/makeNanoV15*.sh`, select the format
-explicitly (`scripts/campaign.sh default_output_format`, `parse_output_format`). RNTuple needs the CMSSW_16_0
-branch (`WmassNanoProd_16_0_11`: ROOT 6.36, cms-sw/cmssw#51798 + #51832, and the support of the grouped LHE
-weight tables, `std::vector<nanoaod::FlatTable>`); in CMSSW_15_0 (ROOT 6.32) `--rntuple` fails.
+**NanoAOD uses RNTuple by default.** CMSSW_16_0_11 provides ROOT 6.36. The WMass branch includes
+the `NanoAODRNTupleOutputModule` from cms-sw/cmssw#51798 and #51832 (cmsDriver `--rntuple_out`)
+and support for the grouped LHE weight tables (`std::vector<nanoaod::FlatTable>`).
+Use `--ttree` or `--rntuple` with `prepareCrab.py` or any `scripts/makeNanoV15*.sh`
+script to select the output format explicitly.
+
 - The cmsDriver of the cmssw branch keeps its `.root` name (stock cmsDriver would call it `.rntpl`) and compresses it
   with ZSTD level 9 (the TTree output keeps LZMA 9); ROOT (>= 6.34) and uproot (>= 5.7) read it. Same events, 2000 per sample, 2016/2024/2025LowPU
   data and MC, size of `Events` relative to the v1.4 TTree (LZMA 9): RNTuple ZSTD 9 0.64-0.76 (LZMA 9 0.67-0.76),
@@ -300,7 +292,7 @@ the 2017G production:
 
 How the table was obtained (all on submit82 with 4 threads; the timing runs are in
 `prevalid_nanoV15_261012/jobsize/` of the validation area):
-- Measured on submit82 with the current code: 2016H data 0.12, 2016 DY→μμ MC 0.135, 2017G data 0.055,
+- Measured on submit82 in CMSSW_15_0_19_patch2: 2016H data 0.12, 2016 DY→μμ MC 0.135, 2017G data 0.055,
   2017G DY→μμ MC 0.11 and 2024G data 0.143 s/event.
 - Scaled to the grid by 1.7. The 2017G production code was timed on the same inputs on submit82 and compared with
   its grid mean: 0.643 s/event for DY→μμ MC (factor 1.7) and 0.0705 s/event for data (factor 0.8). The larger

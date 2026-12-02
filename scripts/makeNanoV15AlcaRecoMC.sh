@@ -1,5 +1,5 @@
 #!/bin/bash
-# CMSSW_15_0 AlCaReco NanoAOD (MC, Run 2 campaigns): the CVH single-track refit of the
+# CMSSW_16_0_11 AlCaReco NanoAOD (MC, Run 2 campaigns): the CVH single-track refit of the
 # W-mass nano on the muon tracks of a tracker-alignment AlCaReco (TkAlJpsiMuMu,
 # TkAlUpsilonMuMu), with the Muon columns of the W-mass nano that a track determines
 # (PhysicsTools/NanoAOD/alcareco_nano_cff.py). The NANO step runs its alcarecoNanoSequence

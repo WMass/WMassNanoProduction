@@ -1,5 +1,5 @@
 #!/bin/bash
-# CMSSW_15_0 custom NanoAOD (MC, every campaign of scripts/campaign.sh: Run 2,
+# CMSSW_16_0_11 custom NanoAOD (MC, every campaign of scripts/campaign.sh: Run 2,
 # the 2017 low-PU runs at 13 and 5.02 TeV, Run 3 incl. the 2024 pp reference and
 # the 2025 low-PU run).
 # Stock NANO on the campaign's MiniAOD + the WMass content (nanoAOD_wmassContent)

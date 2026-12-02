@@ -1,5 +1,5 @@
 #!/bin/bash
-# CMSSW_15_0 muon tag-and-probe NanoAOD (Data, every Run 2 campaign incl. the 2017H low-PU run).
+# CMSSW_16_0_11 muon tag-and-probe NanoAOD (Data, every Run 2 campaign incl. the 2017H low-PU run).
 # PAT + NANO from AOD in one job with the T&P content (nanoTP_cff.customizeNANOTP,
 # customizeNANOTPLowPU for 2017H).
 # Era WITHOUT run2_nanoAOD_106Xv2 (its PUPPI re-clustering / tau re-wiring is

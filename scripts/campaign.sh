@@ -273,22 +273,14 @@ sample_tag() {
     fi
 }
 
-# default_output_format: the NanoAOD format the makeNanoV15*.sh scripts write by default: rntuple in CMSSW >= 16
-# (ROOT >= 6.34 and, in the WMass branch WmassNanoProd_16_0_11, the RNTuple output module of
-# cms-sw/cmssw#51798 + #51832), ttree before (CMSSW_15_0, ROOT 6.32: no usable RNTuple output).
-default_output_format() {
-    local major=${CMSSW_VERSION#CMSSW_}
-    major=${major%%_*}
-    if [[ $major =~ ^[0-9]+$ ]] && (( major >= 16 )); then
-        echo rntuple
-    else
-        echo ttree
+require_cmssw_release() {
+    if [[ ${CMSSW_VERSION:-} != CMSSW_16_0_11 ]]; then
+        echo "Run cmsenv in a CMSSW_16_0_11 area (current release: ${CMSSW_VERSION:-unset})." >&2
+        return 1
     fi
 }
 
-# parse_output_format <script arguments>: the output format of a makeNanoV15*.sh script, by default
-# default_output_format; --rntuple or --ttree, anywhere among the arguments, select it explicitly (--rntuple
-# fails before CMSSW 16).
+# parse_output_format defaults to RNTuple. Pass --ttree or --rntuple anywhere in the arguments.
 # RNTuple: NanoAODRNTupleOutputModule (cmsDriver --rntuple_out). The cmsDriver of the WMass cmssw branch
 # (Configuration/Applications/python/ConfigBuilder.py) keeps the name <name>.root, as the TTree one (ROOT
 # and uproot identify the format from the content, and the file lists and tools downstream expect .root;
@@ -300,9 +292,10 @@ default_output_format() {
 # and NANO_OUTPUT_ARGS (for cmsDriver.py). In a script, before its positional arguments are read:
 #   parse_output_format "$@" || exit 1; set -- "${NANO_ARGS[@]}"
 parse_output_format() {
+    require_cmssw_release || return 1
     NANO_ARGS=()
     NANO_OUTPUT_ARGS=()
-    NANO_OUTPUT_FORMAT=$(default_output_format)
+    NANO_OUTPUT_FORMAT=rntuple
     local a
     for a in "$@"; do
         case $a in
@@ -312,10 +305,6 @@ parse_output_format() {
         esac
     done
     if [[ $NANO_OUTPUT_FORMAT == rntuple ]]; then
-        if [[ $(default_output_format) != rntuple ]]; then
-            echo "the RNTuple NanoAOD output needs CMSSW >= 16 (this is ${CMSSW_VERSION:-no CMSSW environment}); use --ttree" >&2
-            return 1
-        fi
         NANO_OUTPUT_ARGS=(--rntuple_out)
     fi
     echo "output format: $NANO_OUTPUT_FORMAT"
