@@ -5,7 +5,7 @@
 #   usage: build_area.sh <parent dir> [commit]
 set -euo pipefail
 PARENT=$1
-COMMIT=${2:-b934c517f2887d8154345e88fb51a26daaae99a4}
+COMMIT=${2:-aaa107c495fc22341651cf1ea9327ec1be29dffe}
 export SCRAM_ARCH=slc7_amd64_gcc700
 source /cvmfs/cms.cern.ch/cmsset_default.sh
 cd "$PARENT"

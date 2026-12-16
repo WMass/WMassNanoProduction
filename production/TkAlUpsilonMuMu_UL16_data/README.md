@@ -79,6 +79,8 @@ MC truth. It writes the evidence and a per-check verdict to `out.json`.
 
 ## Pilot result (2026-12-04)
 
+The pilot ran on the earlier head of WMass/cmssw#59 (`b934c51`), with the track pT cut at 2 GeV; #59 now uses 0.8 GeV, as TkAlJpsiMuMu.
+
 `crab_pilot.py`, task `261204_000408:plugato_crab_TkAlUpsilonMuMu_2016PostVFP_pilot_Run2016H_20261203`, on
 `/store/data/Run2016H/MuOnia/RAW/v1/000/283/308/00000/3870AE99-CF93-E611-9123-FA163EC696C7.root` (7546 events),
 run and read at T2_US_MIT:
