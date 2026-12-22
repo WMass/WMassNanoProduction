@@ -310,6 +310,24 @@ parse_output_format() {
     echo "output format: $NANO_OUTPUT_FORMAT"
 }
 
+# Keep TnP-only options out of the ordinary NanoAOD scripts.
+parse_tnp_args() {
+    local arg low_pt=0
+    local -a args=()
+    for arg in "$@"; do
+        case $arg in
+            --lowPtTnP) low_pt=1 ;;
+            *) args+=("$arg") ;;
+        esac
+    done
+    parse_output_format "${args[@]}" || return 1
+    if (( low_pt )); then
+        # Run after miniAOD_customizeAllData/MC, which set the PAT selection.
+        NANO_OUTPUT_ARGS+=(--customise_commands
+            "from PhysicsTools.NanoAOD.nanoTP_cff import customizeLowPtTnP; process = customizeLowPtTnP(process)")
+    fi
+}
+
 # allow `bash campaign.sh <function> <args>` (used by prepareCrab.py)
 if [[ "${BASH_SOURCE[0]}" == "$0" && $# -gt 0 ]]; then
     "$@"

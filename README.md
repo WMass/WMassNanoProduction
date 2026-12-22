@@ -82,6 +82,52 @@ or LFN), era (+ NANO modifier), global tag, campaign-specific customise and outp
   StandAloneMuon / StandAloneMuonUpdatedAtVtx / MergedStandAloneMuon, IsoTrack, PV/SV,
   TrigObj (with the IsoMu24/IsoTkMu24 bits), L1/HLT; MC adds GenPart/GenVtx/Pileup, the
   grouped LHE weights and the muon gen match. No jets, MET, electrons, photons, taus, no CVH refit.
+* **Low-pT muon tag-and-probe** requires the WMass/cmssw version that provides
+  `PhysicsTools.NanoAOD.nanoTP_cff.customizeLowPtTnP`. The `--lowPtTnP` option implies
+  `--tagAndProbe`. The low-pT mode imposes no pT, eta or ID cut on reconstructed muons,
+  including standalone-only candidates. All three standalone track tables remain uncut.
+  The only probe table cut is `generalTracks` pT > 1 GeV, with no eta restriction.
+  The selection runs after the PAT and NanoAOD customisations. To change only the
+  general-track threshold in a generated configuration, after the low-pT call use
+
+  ```python
+  from PhysicsTools.NanoAOD.nanoTP_cff import setTnPTrackThreshold
+  setTnPTrackThreshold(process, None)  # all general tracks, or give a threshold in GeV
+  ```
+
+  For `Muon` (best track), `Track`, `StandAloneMuon`, `StandAloneMuonUpdatedAtVtx` and
+  `MergedStandAloneMuon` this adds four signed impact parameters in cm. `dxyPV` and
+  `dzPV` reference the first vertex of the Nano PV source. `dxyBS` uses the tilted
+  beam line at the track vz, and `dzBS` uses the beam spot center (x0, y0, z0).
+  The producer assigns -999 to unavailable values. `BeamSpot_x`, `y`, `dxdz` and
+  `dydz` complement the existing z. Keep using the original PAT `Muon_dxybs` to
+  reproduce a selection defined with that exact field and precision. The legacy
+  track `dxy` and `dz` reference the origin. Join inner tracks by the per-event
+  `Muon_innerTrackExtraIdx` and `Track_extraIdx` keys, never by filtered row number.
+  IsoTrack cleaning is unchanged. In 2016 the low-pT mode also retains the
+  final Upsilon mass-filter objects. In `TrigObj_filterBits` bits 11, 12 and 13
+  mark Mu7p5_Track2, Track3p5 and Track7 Upsilon respectively for both the
+  muon (ID 13) and trigger track (ID 91). These are bit indices. Existing
+  IsoMu24 and IsoTkMu24 bits 4 and 5 are unchanged. Require the HLT path
+  decision as well and check trigger bias on the probe.
+  RNTuple is the default. Pass `--ttree` for TTree. The generated config, CRAB request
+  and dataset tag use `LowPtTagAndProbe` in place of `TagAndProbe`. For a local file, pass
+  `--lowPtTnP` to either `makeNanoV15{Data,MC}TagAndProbe.sh` and choose a distinct output name.
+  Both modes require AOD or AODSIM for the independent track tables.
+
+  These commands generate UL2016 postVFP configs and CRAB files without submitting jobs.
+
+  ```bash
+  scripts/prepareCrab.py --makeConfig --lowPtTnP -v v1 \
+      -i inputs/data_postVFP_TnP.txt inputs/muonia_postVFP_TnP.txt
+  scripts/prepareCrab.py --makeConfig --lowPtTnP -v v1 \
+      -i inputs/dy_TnP_v15.txt inputs/upsilon_TnP_v15.txt -m '/(DYJetsToMuMu_H2|Upsilon)'
+  ```
+
+  The filter selects nominal DY and PDFExt from `dy_TnP_v15.txt`, skipping the two low-mass
+  DY entries. The MuOnia list uses standard 21Feb2020 AOD and the Upsilon list uses the
+  three Pt5 base samples. Check disk replicas before scheduling the latter. Use `--lumiMask`
+  for certified data.
 * **AlCaReco nano** (`makeNanoV15AlcaReco{MC,Data}.sh`, Run 2 campaigns, taken by `prepareCrab.py` for every
   `.../ALCARECO` input; inputs `alcareco_{data,mc}_postVFP.txt`): the CVH single-track refit of the W-mass
   nano (data: OPERA field; MC: default field, plus the ideal-geometry refit) on the muon tracks of the
@@ -205,6 +251,7 @@ runbook and handoffs in `production/<tag>/`.
 | `NanoV15_v1.3` | 2026-11-06 | AlCaReco nano of the ALCARECO of WMass/cmssw#54 and of the gun ALCARECO, `files:` inputs (WMass/cmssw#55); [`production/NanoV15_v1.3_AlCaReco/`](production/NanoV15_v1.3_AlCaReco/README.md) |
 | `NanoV15_v1.4` | 2026-11-09 | `files:` inputs without CRAB overflow outside the whitelist (cmssw as v1.3); the gun AlCaReco nano production, issue #42 |
 | `NanoV15_v1.5` | 2026-11-26 | CMSSW_16_0_11 (WMass/cmssw `WmassNanoProd_16_0_11`, `setup/clone_16_0.sh`) and the RNTuple output (the default there; `--ttree` for TTree); validated against v1.4 on 2016 DY MC and Run2016H data: CVH muons of good fits agree to 1e-7 (MC) / 8e-6 rms (data), stock content changes of 16_0 (`TrackGenJetAK4`, `GenProton`) |
+| `NanoV15_v1.6` | 2026-12-22 | Opt-in low-pT muon T&P with track and muon impact parameters and the 2016 Upsilon trigger legs. [MuOnia runbook](production/NanoV15_v1.6/README.md) |
 
 # To clone with CMSSW setup
 
