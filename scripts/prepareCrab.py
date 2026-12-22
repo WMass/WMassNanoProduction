@@ -46,12 +46,15 @@ def alcarecoSkim(das_path):
     """The AlCaReco skim of the input (TkAlJpsiMuMu, TkAlUpsilonMuMu), whose tracks the AlCaReco nano refits."""
     return campaignTable("alcareco_skim_of", das_path.split(" ")[0])
 
+def tnpLabel():
+    return "LowPtTagAndProbe" if args.lowPtTnP else "TagAndProbe"
+
 def nameFromInput(das_path, tagAndProbe=False):
     """Data<label> / MC<label> (+TagAndProbe); 2016 keeps its historical order
     (MCTagAndProbePostVFP)."""
     campaign = campaignFromInput(das_path)
     label = "MC" if isMCInput(das_path) else "Data"
-    tnp = "TagAndProbe" if tagAndProbe else ""
+    tnp = tnpLabel() if tagAndProbe else ""
     if campaign.startswith("2016"):
         return label + tnp + campaignTable("label_of", campaign)
     return label + campaignTable("label_of", campaign) + tnp
@@ -85,9 +88,11 @@ def makeConfig(path, era, das, config_name, nThreads, isData, tagAndProbe, calib
     script = "./scripts/make%s%s%s%s.sh" % (era, "AlcaReco" if isAlcaReco(das) else "", "Data" if isData else "MC",
                                             "TagAndProbe" if tagAndProbe else "")
     cmd = [script, *das.split(" "), config_name, str(nThreads), campaignFromInput(das)] + (["calib"] if calib else [])
+    if args.lowPtTnP:
+        cmd.append("--lowPtTnP")
     cmd.append("--" + args.outputFormat)
     print(cmd)
-    subprocess.call(cmd, cwd=path)
+    subprocess.run(cmd, cwd=path, check=args.lowPtTnP)
 
 def makeWhitelist(das):
     out = subprocess.check_output([f'dasgoclient --query="site dataset={das}" -json'], shell=True)
@@ -268,6 +273,8 @@ def makeSubmitFiles(inputFile, nThreads, submit, doConfig, dryRun, match_expr, v
                 submitCrab(outfile, history_file, dryRun)
             continue
 
+        if args.lowPtTnP and not das.endswith(("/AOD", "/AODSIM")):
+            raise ValueError("%s: --lowPtTnP requires AOD or AODSIM" % das)
         alcareco = isAlcaReco(das)
         if alcareco and args.tagAndProbe:
             raise ValueError("%s: the tag-and-probe nano runs on AOD, not on an AlCaReco" % das)
@@ -304,7 +311,7 @@ def makeSubmitFiles(inputFile, nThreads, submit, doConfig, dryRun, match_expr, v
                 # a campaign that shares its datasets with another one (2025LowPU)
                 outname += "_" + args.campaign
             if args.tagAndProbe:
-                outname += "_TagAndProbe"
+                outname += "_" + tnpLabel()
             if args.calib:
                 outname += "_Calib"
         else:
@@ -319,7 +326,7 @@ def makeSubmitFiles(inputFile, nThreads, submit, doConfig, dryRun, match_expr, v
                 name += "WeightFix"
                 outname += "WeightFix"
             if args.tagAndProbe:
-                outname += "TagAndProbe"
+                outname += tnpLabel()
 
         das = das_split[0]
 
@@ -380,6 +387,8 @@ parser.add_argument('-v', '--version', type=str, required=True, help='Version la
 parser.add_argument('--dryRun', action='store_true', help='print submit commands rather than executing them')
 parser.add_argument('--makeConfig', action='store_true', help='run cmsDriver to build config file')
 parser.add_argument('--tagAndProbe', action='store_true', help='Submit tag and probe nano')
+parser.add_argument('--lowPtTnP', action='store_true',
+    help='produce low-pT muon tag-and-probe NanoAOD from AOD or AODSIM (implies --tagAndProbe)')
 parser.add_argument('--calib', action='store_true',
     help='the calibration version of the J/psi AlCaReco nano (TkAlJpsiMuMu inputs only): also the two-track '
          'J/psi refit with the payload from which the module-level corrections are derived; the config, output '
@@ -416,6 +425,8 @@ parser.add_argument('--siteWhitelist', default='T2_US_MIT,T2_US_Nebraska,T2_US_W
 
 parser.set_defaults(outputFormat='rntuple')
 args = parser.parse_args()
+if args.lowPtTnP:
+    args.tagAndProbe = True
 if subprocess.call(["bash", _CAMPAIGN_SH, "require_cmssw_release"]):
     sys.exit(1)
 if args.submit[1] > args.submit[0] or (args.submit[1] == 0 and args.submit[1] != args.submit[0]):
